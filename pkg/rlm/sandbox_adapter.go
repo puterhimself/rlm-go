@@ -31,6 +31,9 @@ type ExecutionEnvironment interface {
 	// ContextInfo returns metadata about the loaded context.
 	ContextInfo() string
 
+	// HostCall makes a synchronous call to the host environment
+	HostCall(name string, input map[string]any) (map[string]any, error)
+
 	// Close releases resources.
 	Close()
 }
@@ -112,6 +115,11 @@ func (a *REPLAdapter) GetLocals() map[string]any {
 	return a.repl.GetLocals()
 }
 
+// HostCall forwards the host call to the underlying REPL.
+func (a *REPLAdapter) HostCall(name string, input map[string]any) (map[string]any, error) {
+	return a.repl.HostCall(name, input)
+}
+
 // ContextInfo returns metadata about the loaded context.
 func (a *REPLAdapter) ContextInfo() string {
 	return a.repl.ContextInfo()
@@ -172,6 +180,11 @@ func (a *SandboxAdapter) GetLLMCalls() []LLMCallRecord {
 // GetLocals returns user-defined variables.
 func (a *SandboxAdapter) GetLocals() map[string]any {
 	return a.executor.GetLocals()
+}
+
+// HostCall forwards the host call to the underlying Sandbox executor.
+func (a *SandboxAdapter) HostCall(name string, input map[string]any) (map[string]any, error) {
+	return a.executor.HostCall(name, input)
 }
 
 // ContextInfo returns metadata about the loaded context.
