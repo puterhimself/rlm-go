@@ -866,3 +866,8 @@ func (r *REPL) ContextInfo() string {
 func FormatExecutionResult(result *core.ExecutionResult) string {
 	return core.FormatExecutionResult(result)
 }
+
+// HostCall returns an empty map and an error in the REPL since it isn't implemented as an executor directly.
+func (r *REPL) HostCall(name string, input map[string]any) (map[string]any, error) {
+	return nil, fmt.Errorf("HostCall is not implemented for REPL")
+}

@@ -40,6 +40,8 @@ type EpisodeResult struct {
 // Host callbacks are intentionally optional in the first integration pass.
 type Host interface {
 	Call(ctx context.Context, name string, input map[string]any) (map[string]any, error)
+	// HostCall makes a synchronous call to the host (e.g. for tools, prompts)
+	HostCall(name string, input map[string]any) (map[string]any, error)
 }
 
 type stateCarrier interface {

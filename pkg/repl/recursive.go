@@ -522,3 +522,8 @@ func (r *RecursiveREPL) GetLocals() map[string]any {
 
 	return locals
 }
+
+// HostCall returns an empty map and an error in the RecursiveREPL since it isn't implemented as an executor directly.
+func (r *RecursiveREPL) HostCall(name string, input map[string]any) (map[string]any, error) {
+	return nil, fmt.Errorf("HostCall is not implemented for RecursiveREPL")
+}

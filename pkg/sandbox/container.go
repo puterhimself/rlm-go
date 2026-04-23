@@ -447,6 +447,11 @@ func (e *ContainerExecutor) Backend() Backend {
 	return e.backend
 }
 
+// HostCall returns an empty map and an error since container executor host calls are not yet implemented.
+func (e *ContainerExecutor) HostCall(name string, input map[string]any) (map[string]any, error) {
+	return nil, fmt.Errorf("HostCall is not implemented for ContainerExecutor")
+}
+
 // PullImage pulls the container image if not already present.
 func (e *ContainerExecutor) PullImage(ctx context.Context) error {
 	image := e.config.Image

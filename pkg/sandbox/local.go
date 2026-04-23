@@ -347,6 +347,11 @@ func (e *LocalExecutor) Backend() Backend {
 	return BackendLocal
 }
 
+// HostCall returns an empty map and an error in the local executor since it isn't implemented.
+func (e *LocalExecutor) HostCall(name string, input map[string]any) (map[string]any, error) {
+	return nil, fmt.Errorf("HostCall is not implemented for LocalExecutor")
+}
+
 // FormatExecutionResult formats an execution result for display.
 // This is a convenience wrapper around core.FormatExecutionResult.
 func FormatExecutionResult(result *core.ExecutionResult) string {

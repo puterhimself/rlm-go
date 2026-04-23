@@ -148,6 +148,9 @@ type Executor interface {
 
 	// Backend returns the backend type being used.
 	Backend() Backend
+
+	// HostCall allows executing code to make synchronous calls to the host
+	HostCall(name string, input map[string]any) (map[string]any, error)
 }
 
 // New creates a new Executor based on the configuration.
