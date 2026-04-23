@@ -87,6 +87,26 @@ func (a *REPLAdapter) GetLLMCalls() []LLMCallRecord {
 	return records
 }
 
+// ExportState exports structured REPL state.
+func (a *REPLAdapter) ExportState(names ...string) (map[string]any, error) {
+	return a.repl.ExportState(names...)
+}
+
+// ImportState imports structured REPL state.
+func (a *REPLAdapter) ImportState(state map[string]any) error {
+	return a.repl.ImportState(state)
+}
+
+// GetSubmission returns the latest structured submission, if any.
+func (a *REPLAdapter) GetSubmission() *core.Submission {
+	return a.repl.GetSubmission()
+}
+
+// ClearSubmission clears the latest structured submission.
+func (a *REPLAdapter) ClearSubmission() {
+	a.repl.ClearSubmission()
+}
+
 // GetLocals returns user-defined variables.
 func (a *REPLAdapter) GetLocals() map[string]any {
 	return a.repl.GetLocals()

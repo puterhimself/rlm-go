@@ -34,6 +34,12 @@ type FinalAnswer struct {
 	Content string
 }
 
+// Submission represents normalized structured completion emitted from the REPL.
+type Submission struct {
+	OutputMessage string         `json:"output_message"`
+	OutputData    map[string]any `json:"output_data,omitempty"`
+}
+
 // Iteration represents a single iteration of the RLM loop.
 type Iteration struct {
 	Response    string
@@ -50,20 +56,20 @@ type Message struct {
 
 // UsageStats tracks token usage.
 type UsageStats struct {
-	PromptTokens          int
-	CompletionTokens      int
-	TotalTokens           int
-	CacheCreationTokens   int
-	CacheReadTokens       int
+	PromptTokens        int
+	CompletionTokens    int
+	TotalTokens         int
+	CacheCreationTokens int
+	CacheReadTokens     int
 }
 
 // LLMResponse represents the response from an LLM call with usage metadata.
 type LLMResponse struct {
-	Content               string
-	PromptTokens          int
-	CompletionTokens      int
-	CacheCreationTokens   int
-	CacheReadTokens       int
+	Content             string
+	PromptTokens        int
+	CompletionTokens    int
+	CacheCreationTokens int
+	CacheReadTokens     int
 }
 
 // CompletionResult represents the final result of an RLM completion.
@@ -160,6 +166,8 @@ var CommonVarNames = []string{
 	"context", "result", "answer", "data", "output", "response",
 	"analysis", "summary", "final_answer", "count", "total",
 	"items", "records", "values", "results", "findings",
+	"messages", "task", "shared", "branch_local", "done",
+	"output_message", "output_data", "artifacts", "episode",
 }
 
 // FormatExecutionResult formats an execution result for display to the LLM.

@@ -867,6 +867,23 @@ func (r *RLM) Complete(ctx context.Context, contextPayload any, query string) (*
 			r.logf("Confidence signal detected (total: %d)", state.confidenceSignals)
 		}
 
+		if submission := getExecutionSubmission(execEnv); submission != nil {
+			if r.config.Logger != nil {
+				_ = r.config.Logger.LogIteration(i+1, currentMessages, response, execResult.execResults, rlmCalls, locals, map[string]any{
+					"output_message": submission.OutputMessage,
+					"output_data":    submission.OutputData,
+				}, time.Since(iterStart))
+			}
+			return state.buildResult(submission.OutputMessage, i+1), nil
+		}
+
+		if final := parsing.FindFinalAnswer(execResult.allOutput.String()); final != nil {
+			if r.config.Logger != nil {
+				_ = r.config.Logger.LogIteration(i+1, currentMessages, response, execResult.execResults, rlmCalls, locals, final.Content, time.Since(iterStart))
+			}
+			return state.buildResult(final.Content, i+1), nil
+		}
+
 		// Check for final answer - BUT only if there were NO code blocks in this response.
 		if len(codeBlocks) == 0 {
 			if final := parsing.FindFinalAnswer(response); final != nil {
@@ -1345,6 +1362,17 @@ func (r *RLM) CompleteWithRecursion(
 			r.logf("Confidence signal detected (total: %d)", state.confidenceSignals)
 		}
 
+		if submission := getExecutionSubmission(replEnv); submission != nil {
+			return state.buildResult(submission.OutputMessage, i+1), nil
+		}
+
+		for _, execResult := range execResults {
+			combinedOutput := strings.TrimSpace(execResult.Result.Stdout + "\n" + execResult.Result.Stderr)
+			if final := parsing.FindFinalAnswer(combinedOutput); final != nil {
+				return state.buildResult(final.Content, i+1), nil
+			}
+		}
+
 		if len(codeBlocks) == 0 && parsing.FindFinalAnswer(response) != nil {
 			final := parsing.FindFinalAnswer(response)
 			varName := final.Content
@@ -1819,6 +1847,17 @@ func (r *RLM) CompleteWithCompactHistory(ctx context.Context, contextPayload any
 
 		// Check for final answer in BOTH the LLM response AND the execution output.
 		outputStr := execResult.allOutput.String()
+
+		if submission := getExecutionSubmission(execEnv); submission != nil {
+			r.logf("Found SUBMIT in execution output: %s", truncate(submission.OutputMessage, truncateLenPreview))
+			if r.config.Logger != nil {
+				_ = r.config.Logger.LogIteration(i+1, messages, response, execResult.execResults, rlmCalls, locals, map[string]any{
+					"output_message": submission.OutputMessage,
+					"output_data":    submission.OutputData,
+				}, time.Since(iterStart))
+			}
+			return state.buildResult(submission.OutputMessage, i+1), nil
+		}
 
 		// First check execution output for FINAL (from code-called FINAL/FINAL_VAR functions)
 		if final := parsing.FindFinalAnswer(outputStr); final != nil {

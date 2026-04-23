@@ -124,6 +124,7 @@ type REPL struct {
 	execCount     int  // Track number of executions for health monitoring
 	needsReset    bool // Flag indicating interpreter corruption detected
 	injectedNames map[string]struct{}
+	submission    *core.Submission
 }
 
 // REPLOption configures a REPL instance.
@@ -184,6 +185,7 @@ func (r *REPL) Close() {
 	r.stdout.Reset()
 	r.stderr.Reset()
 	r.llmCalls = nil
+	r.submission = nil
 
 	// Clean up async queries
 	r.asyncMu.Lock()
@@ -204,6 +206,7 @@ func (r *REPL) resetState() {
 	r.stdout.Reset()
 	r.stderr.Reset()
 	r.llmCalls = nil
+	r.submission = nil
 
 	// Clean up async queries during reset
 	r.asyncMu.Lock()
@@ -224,6 +227,7 @@ func (r *REPL) injectBuiltins() error {
 		// FINAL and FINAL_VAR allow LLMs to signal completion from within code blocks
 		"FINAL":     reflect.ValueOf(r.finalAnswer),
 		"FINAL_VAR": reflect.ValueOf(r.finalVarAnswer),
+		"SUBMIT":    reflect.ValueOf(r.submit),
 	}
 
 	symbols := interp.Exports{"rlm/rlm": rlmSymbols}
@@ -273,6 +277,9 @@ func (r *REPL) InjectSymbols(symbols map[string]reflect.Value) error {
 	// Refresh dot-imported names so newly injected symbols are available as unqualified identifiers.
 	if _, err := r.interp.Eval(`import . "rlm/rlm"`); err != nil {
 		return fmt.Errorf("inject symbols: failed to refresh imports: %w", err)
+	}
+	for name := range symbols {
+		r.injectedNames[name] = struct{}{}
 	}
 
 	return nil
@@ -628,7 +635,8 @@ func (r *REPL) LoadContext(payload any) error {
 		if err != nil {
 			return fmt.Errorf("unsupported context type %T: %w", v, err)
 		}
-		return r.LoadContext(string(jsonBytes))
+		_, err = r.interp.Eval(`var context = ` + strconv.Quote(string(jsonBytes)))
+		return err
 	}
 }
 
@@ -668,6 +676,7 @@ func (r *REPL) Execute(ctx context.Context, code string) (*core.ExecutionResult,
 	// Reset buffers
 	r.stdout.Reset()
 	r.stderr.Reset()
+	r.submission = nil
 
 	// Track execution count for interpreter health
 	r.execCount++
@@ -747,6 +756,7 @@ func (r *REPL) Reset() error {
 	r.stdout.Reset()
 	r.stderr.Reset()
 	r.llmCalls = nil
+	r.submission = nil
 	r.execCount = 0
 	r.needsReset = false
 

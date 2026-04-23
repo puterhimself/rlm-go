@@ -45,6 +45,8 @@ type RecursiveREPL struct {
 	asyncQueries     map[string]*AsyncQueryHandle
 	asyncMu          sync.RWMutex
 	recursionContext *core.RecursionContext
+	injectedNames    map[string]struct{}
+	submission       *core.Submission
 }
 
 // RecursiveCall represents a recursive RLM call made from within the REPL.
@@ -108,11 +110,17 @@ func (r *RecursiveREPL) injectBuiltins() error {
 			"CurrentDepth":        reflect.ValueOf(r.currentDepth),
 			"MaxDepth":            reflect.ValueOf(r.maxDepth),
 			"CanRecurse":          reflect.ValueOf(r.canRecurse),
+			"SUBMIT":              reflect.ValueOf(r.submit),
 		},
 	}
 
 	if err := r.interp.Use(symbols); err != nil {
 		return fmt.Errorf("failed to inject rlm symbols: %w", err)
+	}
+
+	r.injectedNames = make(map[string]struct{}, len(symbols["rlm/rlm"]))
+	for name := range symbols["rlm/rlm"] {
+		r.injectedNames[name] = struct{}{}
 	}
 
 	// Use the shared setup code for basic imports
@@ -373,6 +381,7 @@ func (r *RecursiveREPL) Execute(ctx context.Context, code string) (*core.Executi
 	r.ctx = ctx
 	r.stdout.Reset()
 	r.stderr.Reset()
+	r.submission = nil
 	r.mu.Unlock()
 
 	start := time.Now()
@@ -441,6 +450,7 @@ func (r *RecursiveREPL) Close() {
 	r.stderr.Reset()
 	r.llmCalls = nil
 	r.recursiveCalls = nil
+	r.submission = nil
 
 	r.asyncMu.Lock()
 	r.asyncQueries = make(map[string]*AsyncQueryHandle)
@@ -456,6 +466,7 @@ func (r *RecursiveREPL) Reset() error {
 	r.stderr.Reset()
 	r.llmCalls = nil
 	r.recursiveCalls = nil
+	r.submission = nil
 
 	i := interp.New(interp.Options{
 		Stdout: r.stdout,

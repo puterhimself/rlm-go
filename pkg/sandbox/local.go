@@ -19,14 +19,14 @@ import (
 // LocalExecutor provides in-process code execution using Yaegi.
 // This is the fastest option but has the least isolation.
 type LocalExecutor struct {
-	interp    *interp.Interpreter
-	stdout    *bytes.Buffer
-	stderr    *bytes.Buffer
-	client    LLMClient
-	ctx       context.Context
-	mu        sync.Mutex
-	llmCalls  []LLMCall
-	config    Config
+	interp   *interp.Interpreter
+	stdout   *bytes.Buffer
+	stderr   *bytes.Buffer
+	client   LLMClient
+	ctx      context.Context
+	mu       sync.Mutex
+	llmCalls []LLMCall
+	config   Config
 }
 
 // NewLocalExecutor creates a new local executor using Yaegi.
@@ -45,12 +45,12 @@ func NewLocalExecutor(client LLMClient, cfg Config) (*LocalExecutor, error) {
 	}
 
 	exec := &LocalExecutor{
-		interp:   i,
-		stdout:   stdout,
-		stderr:   stderr,
-		client:   client,
-		ctx:      context.Background(),
-		config:   cfg,
+		interp: i,
+		stdout: stdout,
+		stderr: stderr,
+		client: client,
+		ctx:    context.Background(),
+		config: cfg,
 	}
 
 	// Inject RLM functions
@@ -221,7 +221,8 @@ func (e *LocalExecutor) LoadContext(payload any) error {
 		if err != nil {
 			return fmt.Errorf("unsupported context type %T: %w", v, err)
 		}
-		return e.LoadContext(string(jsonBytes))
+		_, err = e.interp.Eval(`var context = ` + strconv.Quote(string(jsonBytes)))
+		return err
 	}
 }
 

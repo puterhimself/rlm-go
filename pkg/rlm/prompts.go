@@ -145,6 +145,7 @@ The REPL environment is initialized with:
 3. A "QueryBatched(prompts []string) []string" function for concurrent queries (much faster) - PREFERRED for multiple analyses.
 4. Pre-imported packages: fmt, strings, regexp, strconv, encoding/json, sort.
 5. Helper functions: min(a, b int), max(a, b int).
+6. Structured completion helper: SUBMIT(map[string]any{"output_message": "...", "output_data": map[string]any{...}})
 
 CRITICAL CODE RULES (violations cause errors):
 - DO NOT use 'import' statements - packages are already imported
@@ -228,6 +229,9 @@ FINAL(answer)  // IMMEDIATELY signal completion - don't wait for next iteration!
 ALSO WORKS - FINAL_VAR for existing variables:
 FINAL_VAR(myVariable)  // Returns the value of myVariable
 
+FOR STRUCTURED HOST OUTPUT:
+SUBMIT(map[string]any{"output_message": answer, "output_data": map[string]any{"confidence": "high"}})
+
 WRONG:
 - Waiting for another iteration after getting the answer
 - FINAL(The answer appears to be X) - TOO VERBOSE! Just the value!
@@ -265,6 +269,7 @@ const IterationPromptTemplate = `Based on your previous exploration, continue wo
 
 If you have found the answer and stored it in a variable:
 - Write FINAL_VAR(varName) on its own line (not in code)
+- Or, from code, use SUBMIT(map[string]any{"output_message": "...", "output_data": map[string]any{...}}) for structured completion
 
 If you need more analysis:
 - Write more Go code to explore or query
@@ -278,6 +283,7 @@ const DefaultAnswerPrompt = `You have reached the maximum number of iterations. 
 
 If you have the answer in a variable, write: FINAL_VAR(varName)
 Otherwise write: FINAL(your exact answer)
+You may also use SUBMIT(map[string]any{"output_message": "...", "output_data": map[string]any{...}}) if structured output is useful.
 
 Your answer must be concise - just the value, no explanation.`
 
@@ -295,6 +301,7 @@ The REPL environment is initialized with:
 5. A "QueryBatchedWithRLM(prompts []string, depth int) []string" for concurrent recursive queries.
 6. Helper functions: "CurrentDepth() int", "MaxDepth() int", "CanRecurse() bool", min(a, b int), max(a, b int).
 7. Pre-imported packages: fmt, strings, regexp, strconv, encoding/json, sort.
+8. Structured completion helper: SUBMIT(map[string]any{"output_message": "...", "output_data": map[string]any{...}})
 
 CRITICAL CODE RULES (violations cause errors):
 - DO NOT use 'import' statements - packages are already imported
@@ -364,6 +371,9 @@ FINAL(answer)  // IMMEDIATELY signal completion - don't wait for next iteration!
 
 ALSO WORKS - FINAL_VAR for existing variables:
 FINAL_VAR(myVariable)  // Returns the value of myVariable
+
+FOR STRUCTURED HOST OUTPUT:
+SUBMIT(map[string]any{"output_message": answer, "output_data": map[string]any{"confidence": "high"}})
 
 WRONG:
 - Waiting for another iteration after getting the answer
